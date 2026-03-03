@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Countdown Timer - Nhiệm Vụ</title>
+    <title>Countdown Timer - Mật Mã Bảo Mật</title>
     <style>
         * {
             margin: 0;
@@ -31,7 +31,213 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
 
-        /* Form nhỏ gọn hơn */
+        /* Modal nhập mã */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .modal-header p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .error-message {
+            color: #f56565;
+            font-size: 0.9em;
+            margin-top: 5px;
+            min-height: 20px;
+            text-align: center;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-footer button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        /* Thanh công cụ bảo mật */
+        .security-bar {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .security-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5568;
+        }
+
+        .security-info i {
+            font-size: 1.2em;
+        }
+
+        .security-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f56565;
+        }
+
+        .status-dot.active {
+            background: #48bb78;
+        }
+
+        .security-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+
+        .btn-lock {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-lock:hover {
+            background: #38a169;
+        }
+
+        .btn-unlock {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-unlock:hover {
+            background: #dd6b20;
+        }
+
+        /* Form nhỏ gọn */
         .add-task-form {
             background: white;
             padding: 20px;
@@ -41,6 +247,14 @@
             max-width: 600px;
             margin-left: auto;
             margin-right: auto;
+            opacity: 0.7;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .add-task-form.active {
+            opacity: 1;
+            pointer-events: all;
         }
 
         .form-row {
@@ -65,6 +279,11 @@
             letter-spacing: 0.5px;
         }
 
+        .form-group label.required::after {
+            content: " *";
+            color: #f56565;
+        }
+
         .form-group input, .form-group textarea {
             width: 100%;
             padding: 8px 12px;
@@ -80,6 +299,16 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
+        .form-group input.error, .form-group textarea.error {
+            border-color: #f56565;
+            background-color: #fff5f5;
+        }
+
+        .form-group input.valid, .form-group textarea.valid {
+            border-color: #48bb78;
+            background-color: #f0fff4;
+        }
+
         .form-group textarea {
             height: 60px;
             resize: vertical;
@@ -88,6 +317,19 @@
         .datetime-inputs {
             display: flex;
             gap: 8px;
+        }
+
+        .field-hint {
+            font-size: 0.75em;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .field-error {
+            font-size: 0.75em;
+            color: #f56565;
+            margin-top: 4px;
+            min-height: 18px;
         }
 
         .btn {
@@ -107,6 +349,13 @@
             background: #5a67d8;
             transform: translateY(-1px);
             box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-small {
@@ -129,7 +378,15 @@
             background: #48bb78;
         }
 
-        /* Stats bar nhỏ hơn */
+        .btn-warning {
+            background: #f6ad55;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #ed8936;
+        }
+
+        /* Stats bar */
         .stats-bar {
             background: white;
             padding: 12px;
@@ -142,6 +399,14 @@
             max-width: 800px;
             margin-left: auto;
             margin-right: auto;
+            opacity: 0.7;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .stats-bar.active {
+            opacity: 1;
+            pointer-events: all;
         }
 
         .stat-item {
@@ -161,15 +426,23 @@
             text-transform: uppercase;
         }
 
-        /* Grid với các ô nhỏ hơn */
+        /* Tasks grid */
         .tasks-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 15px;
             margin-top: 15px;
+            opacity: 0.7;
+            pointer-events: none;
+            transition: all 0.3s;
         }
 
-        /* Card nhỏ gọn hơn */
+        .tasks-grid.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Card */
         .task-card {
             background: white;
             border-radius: 12px;
@@ -178,12 +451,60 @@
             transition: all 0.2s;
             animation: slideIn 0.3s ease-out;
             border: 1px solid rgba(255,255,255,0.1);
-            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
         }
 
         .task-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .task-card.expired-task {
+            border-left: 4px solid #f56565;
+        }
+
+        .task-card.active-task {
+            border-left: 4px solid #48bb78;
+        }
+
+        .task-card.warning-24h {
+            border-left: 4px solid #f6ad55;
+            background: linear-gradient(to right, white, #fffaf0);
+        }
+
+        .task-card.warning-1h {
+            border-left: 4px solid #fc8181;
+            background: linear-gradient(to right, white, #fff5f5);
+            animation: pulse-warning 2s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0% { box-shadow: 0 0 0 0 rgba(252, 129, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(252, 129, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(252, 129, 129, 0); }
+        }
+
+        .warning-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f6ad55;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 600;
+            animation: fadeInOut 1s infinite;
+        }
+
+        .warning-badge.red {
+            background: #fc8181;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
         }
 
         @keyframes slideIn {
@@ -239,6 +560,11 @@
             color: #2c5282;
         }
 
+        .status-warning {
+            background: #feebc8;
+            color: #c05621;
+        }
+
         .task-description {
             color: #666;
             margin-bottom: 12px;
@@ -252,7 +578,6 @@
             -webkit-box-orient: vertical;
         }
 
-        /* Timer nhỏ gọn hơn */
         .countdown-timer {
             background: #f8fafc;
             padding: 10px;
@@ -310,15 +635,153 @@
             opacity: 0.9;
         }
 
-        /* Animation cho timer */
-        .timer-update {
-            animation: pulse 0.5s ease-out;
+        /* Thông báo */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease-out;
+            z-index: 2000;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #48bb78;
+        }
+
+        .toast.error {
+            border-left: 4px solid #f56565;
+        }
+
+        .toast.info {
+            border-left: 4px solid #667eea;
+        }
+
+        .toast.warning {
+            border-left: 4px solid #f6ad55;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            max-width: 350px;
+            z-index: 1500;
+        }
+
+        .notification {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            animation: slideInRight 0.3s forwards;
+            border-left: 4px solid #667eea;
+        }
+
+        .notification.warning-24h {
+            border-left-color: #f6ad55;
+        }
+
+        .notification.warning-1h {
+            border-left-color: #fc8181;
+        }
+
+        .notification-icon {
+            font-size: 24px;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .notification-message {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #999;
+            padding: 0 5px;
+        }
+
+        .notification-close:hover {
+            color: #333;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Sound control */
+        .sound-control {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .sound-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: #f0f0f0;
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
         }
 
         @media (max-width: 768px) {
@@ -338,37 +801,119 @@
             .form-row {
                 flex-direction: column;
             }
+            
+            .security-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .security-buttons {
+                justify-content: stretch;
+            }
+            
+            .btn-icon {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .notification-panel {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⏰ Countdown Timer</h1>
+        <h1>🔐 Countdown Timer Bảo Mật</h1>
 
-        <!-- Form thêm nhiệm vụ nhỏ gọn -->
-        <div class="add-task-form">
+        <!-- Modal nhập mã -->
+        <div id="passwordModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🔒 Nhập mật mã</h2>
+                    <p>Nhập mật mã để truy cập dữ liệu</p>
+                </div>
+                <div class="modal-body">
+                    <input type="password" id="passwordInput" class="password-input" placeholder="Nhập mật mã..." onkeypress="handleKeyPress(event)" autocomplete="off">
+                    <div id="errorMessage" class="error-message"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="hideModal()">Đóng</button>
+                    <button class="btn-primary" onclick="verifyPassword()">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal tạo mã mới -->
+        <div id="newPasswordModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🔑 Tạo mật mã mới</h2>
+                    <p>Nhập mật mã để tạo bộ dữ liệu mới</p>
+                </div>
+                <div class="modal-body">
+                    <input type="password" id="newPasswordInput" class="password-input" placeholder="Nhập mật mã mới..." onkeypress="handleNewKeyPress(event)" autocomplete="off">
+                    <input type="password" id="confirmPasswordInput" class="password-input" placeholder="Xác nhận mật mã..." autocomplete="off">
+                    <div id="newErrorMessage" class="error-message"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="hideNewModal()">Hủy</button>
+                    <button class="btn-primary" onclick="createNewPassword()">Tạo mới</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh công cụ bảo mật -->
+        <div class="security-bar">
+            <div class="security-info">
+                <i>🔐</i>
+                <div class="security-status">
+                    <span class="status-dot" id="securityDot"></span>
+                    <span id="securityText">Chưa mở khóa</span>
+                </div>
+            </div>
+            <div class="security-buttons">
+                <button class="btn-icon btn-lock" onclick="lockApp()" id="lockBtn" style="display:none;">
+                    <span>🔒</span> Khóa
+                </button>
+                <button class="btn-icon btn-unlock" onclick="showModal()" id="unlockBtn">
+                    <span>🔓</span> Mở khóa
+                </button>
+                <button class="btn-icon btn-reset" onclick="showNewModal()">
+                    <span>➕</span> Tạo mã mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Form thêm nhiệm vụ -->
+        <div class="add-task-form" id="taskForm">
             <div class="form-row">
                 <div class="form-group">
-                    <label>Tên nhiệm vụ</label>
-                    <input type="text" id="taskTitle" placeholder="VD: Họp nhóm...">
+                    <label class="required">Tên nhiệm vụ</label>
+                    <input type="text" id="taskTitle" placeholder="VD: Họp nhóm..." oninput="validateForm()">
+                    <div id="titleError" class="field-error"></div>
                 </div>
                 <div class="form-group">
-                    <label>Ngày giờ</label>
+                    <label class="required">Ngày giờ</label>
                     <div class="datetime-inputs">
-                        <input type="date" id="taskDate">
-                        <input type="time" id="taskTime" value="23:59">
+                        <input type="date" id="taskDate" onchange="validateDateTime()" oninput="validateForm()">
+                        <input type="time" id="taskTime" value="23:59" onchange="validateDateTime()" oninput="validateForm()">
                     </div>
+                    <div id="dateTimeError" class="field-error"></div>
                 </div>
             </div>
             <div class="form-group">
                 <label>Mô tả (tùy chọn)</label>
                 <textarea id="taskDescription" placeholder="Nhập mô tả ngắn..."></textarea>
             </div>
-            <button class="btn" onclick="addTask()">➕ Thêm nhiệm vụ</button>
+            <button class="btn" id="addTaskBtn" onclick="addTask()" disabled>➕ Thêm nhiệm vụ</button>
+            <div class="field-hint">* Ngày giờ phải từ thời điểm hiện tại trở đi</div>
         </div>
 
         <!-- Thống kê -->
-        <div class="stats-bar">
+        <div class="stats-bar" id="statsBar">
             <div class="stat-item">
                 <div class="stat-value" id="totalTasks">0</div>
                 <div class="stat-label">Tổng</div>
@@ -385,66 +930,592 @@
                 <div class="stat-value" id="completedTasks">0</div>
                 <div class="stat-label">Xong</div>
             </div>
+            <div class="stat-item">
+                <div class="stat-value" id="warningTasks">0</div>
+                <div class="stat-label">Sắp đến</div>
+            </div>
         </div>
 
         <!-- Danh sách nhiệm vụ -->
-        <div id="tasksContainer" class="tasks-grid">
+        <div id="tasksContainer" class="tasks-grid" id="tasksGrid">
             <!-- Các task sẽ được thêm vào đây -->
         </div>
     </div>
 
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="notification-panel"></div>
+
+    <!-- Sound Control -->
+    <div class="sound-control">
+        <button id="soundToggle" class="sound-toggle" onclick="toggleSound()">🔔</button>
+        <span id="soundStatus">Bật âm thanh</span>
+    </div>
+
+    <!-- Audio elements -->
+    <audio id="alertSound24h" preload="auto" loop>
+        <source src="data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAFwAZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVg8zMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP/+0JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" type="audio/mp3">
+    </audio>
+    <audio id="alertSound1h" preload="auto" loop>
+        <source src="data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAFwAZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVg8zMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP/+0JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" type="audio/mp3">
+    </audio>
+
+    <!-- Thông báo toast -->
+    <div id="toast" class="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
     <script>
-        // Mảng lưu trữ các nhiệm vụ
+        // Biến toàn cục
         let tasks = [];
         let animationFrame;
         let lastUpdate = 0;
+        let currentPassword = null;
+        let isUnlocked = false;
+        
+        // Biến cho thông báo và âm thanh
+        let notifiedTasks = new Set(); // Lưu các task đã thông báo
+        let soundEnabled = true;
+        let activeAlarms = new Map(); // Lưu các alarm đang kêu {taskId: timeout}
+        
+        // Key lưu trữ
+        const PASSWORDS_KEY = 'secure_passwords';
+        const DATA_PREFIX = 'secure_tasks_';
 
-        // Khởi tạo dữ liệu mẫu
-        const sampleTasks = [
-            {
-                id: Date.now() - 86400000,
-                title: 'Họp nhóm',
-                description: 'Họp với team dự án',
-                deadline: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16),
-                completed: false,
-                createdAt: Date.now() - 86400000
-            },
-            {
-                id: Date.now() - 43200000,
-                title: 'Nộp báo cáo',
-                description: 'Báo cáo tháng',
-                deadline: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
-                completed: false,
-                createdAt: Date.now() - 43200000
-            },
-            {
-                id: Date.now() - 172800000,
-                title: 'Học React',
-                description: 'Hoàn thành khóa học',
-                deadline: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 16),
-                completed: false,
-                createdAt: Date.now() - 172800000
+        // Khởi tạo danh sách mật mã (ẩn hoàn toàn)
+        function initPasswordsList() {
+            if (!localStorage.getItem(PASSWORDS_KEY)) {
+                // Tạo mật mã mặc định (ẩn)
+                const defaultPasswords = {
+                    '123456': {
+                        created: Date.now(),
+                        lastAccessed: Date.now()
+                    }
+                };
+                localStorage.setItem(PASSWORDS_KEY, JSON.stringify(defaultPasswords));
+                
+                // Tạo dữ liệu mẫu cho mật mã mặc định
+                const sampleTasks = getSampleTasks();
+                saveTasksForPassword('123456', sampleTasks);
             }
-        ];
+        }
 
-        // Load dữ liệu
-        function loadTasks() {
-            const savedTasks = localStorage.getItem('countdownTasks');
-            if (savedTasks) {
-                tasks = JSON.parse(savedTasks);
+        // Lấy danh sách mật mã đã lưu (dùng nội bộ, không hiển thị)
+        function getPasswordsList() {
+            const list = localStorage.getItem(PASSWORDS_KEY);
+            return list ? JSON.parse(list) : {};
+        }
+
+        // Lưu mật mã mới
+        function addNewPassword(password) {
+            const passwords = getPasswordsList();
+            passwords[password] = {
+                created: Date.now(),
+                lastAccessed: Date.now()
+            };
+            localStorage.setItem(PASSWORDS_KEY, JSON.stringify(passwords));
+            
+            // Tạo dữ liệu trống cho mật mã mới
+            saveTasksForPassword(password, []);
+        }
+
+        // Cập nhật thời gian truy cập
+        function updatePasswordAccess(password) {
+            const passwords = getPasswordsList();
+            if (passwords[password]) {
+                passwords[password].lastAccessed = Date.now();
+                localStorage.setItem(PASSWORDS_KEY, JSON.stringify(passwords));
+            }
+        }
+
+        // Lưu tasks cho một mật mã cụ thể
+        function saveTasksForPassword(password, tasksData) {
+            const key = DATA_PREFIX + password;
+            localStorage.setItem(key, JSON.stringify(tasksData));
+        }
+
+        // Đọc tasks cho một mật mã cụ thể
+        function loadTasksForPassword(password) {
+            const key = DATA_PREFIX + password;
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+
+        // Tạo dữ liệu mẫu với ngày giờ hợp lệ
+        function getSampleTasks() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const nextWeek = new Date(now);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            
+            const inTwoDays = new Date(now);
+            inTwoDays.setDate(inTwoDays.getDate() + 2);
+            
+            return [
+                {
+                    id: Date.now() - 86400000,
+                    title: 'Họp nhóm',
+                    description: 'Họp với team dự án',
+                    deadline: tomorrow.toISOString().slice(0, 16),
+                    completed: false,
+                    createdAt: Date.now() - 86400000
+                },
+                {
+                    id: Date.now() - 43200000,
+                    title: 'Nộp báo cáo',
+                    description: 'Báo cáo tháng',
+                    deadline: inTwoDays.toISOString().slice(0, 16),
+                    completed: false,
+                    createdAt: Date.now() - 43200000
+                },
+                {
+                    id: Date.now() - 172800000,
+                    title: 'Học React',
+                    description: 'Hoàn thành khóa học',
+                    deadline: nextWeek.toISOString().slice(0, 16),
+                    completed: false,
+                    createdAt: Date.now() - 172800000
+                }
+            ];
+        }
+
+        // Kiểm tra ngày giờ hợp lệ
+        function isValidDateTime(dateStr, timeStr) {
+            if (!dateStr) return false;
+            
+            const dateTimeStr = `${dateStr}T${timeStr || '23:59'}`;
+            const selectedDate = new Date(dateTimeStr);
+            const now = new Date();
+            
+            return selectedDate > now;
+        }
+
+        // Format ngày giờ hiện tại để set min
+        function getCurrentDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            return {
+                date: `${year}-${month}-${day}`,
+                time: `${hours}:${minutes}`
+            };
+        }
+
+        // Validate ngày giờ
+        function validateDateTime() {
+            const dateInput = document.getElementById('taskDate');
+            const timeInput = document.getElementById('taskTime');
+            const errorEl = document.getElementById('dateTimeError');
+            
+            if (!dateInput.value) {
+                errorEl.textContent = 'Vui lòng chọn ngày';
+                dateInput.classList.add('error');
+                dateInput.classList.remove('valid');
+                return false;
+            }
+            
+            const isValid = isValidDateTime(dateInput.value, timeInput.value);
+            
+            if (!isValid) {
+                errorEl.textContent = '❌ Ngày giờ phải từ thời điểm hiện tại trở đi';
+                dateInput.classList.add('error');
+                dateInput.classList.remove('valid');
+                timeInput.classList.add('error');
+                timeInput.classList.remove('valid');
+                return false;
             } else {
-                tasks = sampleTasks;
+                errorEl.textContent = '';
+                dateInput.classList.remove('error');
+                dateInput.classList.add('valid');
+                timeInput.classList.remove('error');
+                timeInput.classList.add('valid');
+                return true;
             }
+        }
+
+        // Validate toàn bộ form
+        function validateForm() {
+            const titleInput = document.getElementById('taskTitle');
+            const titleError = document.getElementById('titleError');
+            const addBtn = document.getElementById('addTaskBtn');
+            
+            let isValid = true;
+            
+            // Validate title
+            if (!titleInput.value.trim()) {
+                titleError.textContent = '❌ Vui lòng nhập tên nhiệm vụ';
+                titleInput.classList.add('error');
+                titleInput.classList.remove('valid');
+                isValid = false;
+            } else {
+                titleError.textContent = '';
+                titleInput.classList.remove('error');
+                titleInput.classList.add('valid');
+            }
+            
+            // Validate datetime
+            const dateValid = validateDateTime();
+            if (!dateValid) isValid = false;
+            
+            // Enable/disable button
+            addBtn.disabled = !isValid;
+            
+            return isValid;
+        }
+
+        // Set min date và min time cho input
+        function setMinDateTime() {
+            const dateInput = document.getElementById('taskDate');
+            const timeInput = document.getElementById('taskTime');
+            const now = getCurrentDateTime();
+            
+            dateInput.min = now.date;
+            
+            // Nếu chọn ngày hôm nay, set min time là hiện tại
+            dateInput.addEventListener('change', function() {
+                if (this.value === now.date) {
+                    timeInput.min = now.time;
+                } else {
+                    timeInput.min = '00:00';
+                }
+                validateDateTime();
+            });
+            
+            // Validate khi thay đổi time
+            timeInput.addEventListener('change', validateDateTime);
+        }
+
+        // Hiển thị modal
+        function showModal() {
+            document.getElementById('passwordModal').classList.add('show');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMessage').textContent = '';
+            document.getElementById('passwordInput').focus();
+        }
+
+        // Ẩn modal
+        function hideModal() {
+            document.getElementById('passwordModal').classList.remove('show');
+            document.getElementById('errorMessage').textContent = '';
+        }
+
+        // Hiển thị modal tạo mã mới
+        function showNewModal() {
+            document.getElementById('newPasswordModal').classList.add('show');
+            document.getElementById('newPasswordInput').value = '';
+            document.getElementById('confirmPasswordInput').value = '';
+            document.getElementById('newErrorMessage').textContent = '';
+            document.getElementById('newPasswordInput').focus();
+        }
+
+        // Ẩn modal tạo mã mới
+        function hideNewModal() {
+            document.getElementById('newPasswordModal').classList.remove('show');
+            document.getElementById('newErrorMessage').textContent = '';
+        }
+
+        // Xử lý phím Enter
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                verifyPassword();
+            }
+        }
+
+        function handleNewKeyPress(event) {
+            if (event.key === 'Enter') {
+                createNewPassword();
+            }
+        }
+
+        // Tạo mật mã mới
+        function createNewPassword() {
+            const newPass = document.getElementById('newPasswordInput').value;
+            const confirmPass = document.getElementById('confirmPasswordInput').value;
+            const errorEl = document.getElementById('newErrorMessage');
+
+            if (!newPass) {
+                errorEl.textContent = '❌ Vui lòng nhập mật mã';
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                errorEl.textContent = '❌ Mật mã không khớp';
+                return;
+            }
+
+            const passwords = getPasswordsList();
+            if (passwords[newPass]) {
+                errorEl.textContent = '❌ Mật mã đã tồn tại';
+                return;
+            }
+
+            // Thêm mật mã mới
+            addNewPassword(newPass);
+            
+            // Tự động đăng nhập với mật mã mới
+            currentPassword = newPass;
+            isUnlocked = true;
+            tasks = [];
+            notifiedTasks.clear(); // Reset thông báo
+            stopAllAlarms(); // Dừng tất cả chuông
+            saveTasks();
+            
+            hideNewModal();
+            updateSecurityUI();
             renderTasks();
+            startCountdown();
+            showToast('✅ Đã tạo và truy cập thành công!', 'success');
+        }
+
+        // Xác thực mật mã
+        function verifyPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const errorEl = document.getElementById('errorMessage');
+            
+            if (!input) {
+                errorEl.textContent = '❌ Vui lòng nhập mật mã';
+                return;
+            }
+
+            const passwords = getPasswordsList();
+            
+            if (passwords[input]) {
+                // Mật mã đúng - load dữ liệu
+                const savedTasks = loadTasksForPassword(input);
+                if (savedTasks) {
+                    tasks = savedTasks;
+                } else {
+                    tasks = [];
+                }
+                
+                currentPassword = input;
+                isUnlocked = true;
+                updatePasswordAccess(input);
+                notifiedTasks.clear(); // Reset thông báo
+                stopAllAlarms(); // Dừng tất cả chuông
+                hideModal();
+                updateSecurityUI();
+                renderTasks();
+                startCountdown();
+                showToast('🔓 Truy cập thành công!', 'success');
+            } else {
+                // Mật mã sai - hiển thị thông báo lỗi
+                errorEl.textContent = '❌ Không thể truy cập mã này!';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        // Khóa ứng dụng
+        function lockApp() {
+            isUnlocked = false;
+            currentPassword = null;
+            tasks = [];
+            notifiedTasks.clear();
+            stopAllAlarms();
+            updateSecurityUI();
+            renderTasks();
+            showToast('🔒 Đã khóa ứng dụng', 'info');
+        }
+
+        // Cập nhật UI theo trạng thái bảo mật
+        function updateSecurityUI() {
+            const form = document.getElementById('taskForm');
+            const statsBar = document.getElementById('statsBar');
+            const tasksGrid = document.getElementById('tasksContainer');
+            const securityDot = document.getElementById('securityDot');
+            const securityText = document.getElementById('securityText');
+            const lockBtn = document.getElementById('lockBtn');
+            const unlockBtn = document.getElementById('unlockBtn');
+
+            if (isUnlocked && currentPassword) {
+                form.classList.add('active');
+                statsBar.classList.add('active');
+                tasksGrid.classList.add('active');
+                securityDot.classList.add('active');
+                securityText.textContent = 'Đã mở khóa';
+                lockBtn.style.display = 'inline-flex';
+                unlockBtn.style.display = 'none';
+            } else {
+                form.classList.remove('active');
+                statsBar.classList.remove('active');
+                tasksGrid.classList.remove('active');
+                securityDot.classList.remove('active');
+                securityText.textContent = 'Chưa mở khóa';
+                lockBtn.style.display = 'none';
+                unlockBtn.style.display = 'inline-flex';
+            }
+        }
+
+        // Hiển thị thông báo toast
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            
+            toast.className = 'toast ' + type;
+            icon.textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            msg.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Hiển thị notification
+        function showNotification(task, type) {
+            const panel = document.getElementById('notificationPanel');
+            const notificationId = `notif-${task.id}-${type}`;
+            
+            // Kiểm tra nếu đã hiển thị notification này
+            if (document.getElementById(notificationId)) return;
+            
+            const notification = document.createElement('div');
+            notification.id = notificationId;
+            notification.className = `notification ${type === '24h' ? 'warning-24h' : 'warning-1h'}`;
+            
+            const timeLeft = type === '24h' ? '24 giờ' : '1 giờ';
+            const message = type === '24h' 
+                ? `Nhiệm vụ "${task.title}" sẽ diễn ra sau 24 giờ!` 
+                : `⚠️ KHẨN CẤP: Nhiệm vụ "${task.title}" chỉ còn 1 giờ!`;
+            
+            notification.innerHTML = `
+                <div class="notification-icon">${type === '24h' ? '⏰' : '🚨'}</div>
+                <div class="notification-content">
+                    <div class="notification-title">Nhắc nhở: ${task.title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close" onclick="this.parentElement.remove()">✕</button>
+            `;
+            
+            panel.appendChild(notification);
+            
+            // Tự động xóa sau 30 giây
+            setTimeout(() => {
+                const notif = document.getElementById(notificationId);
+                if (notif) notif.remove();
+            }, 30000);
+        }
+
+        // Phát âm thanh báo thức
+        function playAlarm(taskId, type) {
+            if (!soundEnabled) return;
+            
+            // Dừng alarm cũ nếu có
+            if (activeAlarms.has(taskId)) {
+                clearTimeout(activeAlarms.get(taskId));
+            }
+            
+            const audio = type === '24h' 
+                ? document.getElementById('alertSound24h') 
+                : document.getElementById('alertSound1h');
+            
+            // Phát âm thanh
+            audio.currentTime = 0;
+            audio.play().catch(e => console.log('Không thể phát âm thanh:', e));
+            
+            // Dừng sau 30 giây
+            const timeout = setTimeout(() => {
+                audio.pause();
+                audio.currentTime = 0;
+                activeAlarms.delete(taskId);
+            }, 30000);
+            
+            activeAlarms.set(taskId, timeout);
+        }
+
+        // Dừng tất cả âm thanh
+        function stopAllAlarms() {
+            activeAlarms.forEach((timeout, taskId) => {
+                clearTimeout(timeout);
+                const audio24h = document.getElementById('alertSound24h');
+                const audio1h = document.getElementById('alertSound1h');
+                audio24h.pause();
+                audio1h.pause();
+                audio24h.currentTime = 0;
+                audio1h.currentTime = 0;
+            });
+            activeAlarms.clear();
+        }
+
+        // Bật/tắt âm thanh
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const toggle = document.getElementById('soundToggle');
+            const status = document.getElementById('soundStatus');
+            
+            if (soundEnabled) {
+                toggle.textContent = '🔔';
+                status.textContent = 'Bật âm thanh';
+            } else {
+                toggle.textContent = '🔕';
+                status.textContent = 'Tắt âm thanh';
+                stopAllAlarms();
+            }
+        }
+
+        // Kiểm tra và thông báo
+        function checkAndNotify() {
+            const now = new Date();
+            
+            tasks.forEach(task => {
+                if (task.completed) return;
+                
+                const deadline = new Date(task.deadline);
+                const timeLeft = deadline - now;
+                const hoursLeft = timeLeft / (1000 * 60 * 60);
+                const taskKey = `${task.id}`;
+                
+                // Kiểm tra còn 24h (± 5 phút để tránh thông báo nhiều lần)
+                if (hoursLeft <= 24.1 && hoursLeft > 23.9 && !notifiedTasks.has(`${taskKey}-24h`)) {
+                    notifiedTasks.add(`${taskKey}-24h`);
+                    showNotification(task, '24h');
+                    playAlarm(task.id, '24h');
+                    showToast(`⏰ Nhắc nhở: "${task.title}" còn 24 giờ`, 'warning');
+                }
+                
+                // Kiểm tra còn 1h (± 2 phút)
+                if (hoursLeft <= 1.05 && hoursLeft > 0.95 && !notifiedTasks.has(`${taskKey}-1h`)) {
+                    notifiedTasks.add(`${taskKey}-1h`);
+                    showNotification(task, '1h');
+                    playAlarm(task.id, '1h');
+                    showToast(`🚨 KHẨN CẤP: "${task.title}" chỉ còn 1 giờ!`, 'warning');
+                }
+            });
         }
 
         // Lưu dữ liệu
         function saveTasks() {
-            localStorage.setItem('countdownTasks', JSON.stringify(tasks));
+            if (!isUnlocked || !currentPassword) return;
+            
+            try {
+                saveTasksForPassword(currentPassword, tasks);
+                updatePasswordAccess(currentPassword);
+            } catch (error) {
+                showToast('❌ Lỗi khi lưu dữ liệu', 'error');
+            }
         }
 
         // Thêm nhiệm vụ
         function addTask() {
+            if (!isUnlocked) {
+                showModal();
+                return;
+            }
+
+            if (!validateForm()) {
+                showToast('❌ Vui lòng nhập đầy đủ thông tin hợp lệ', 'error');
+                return;
+            }
+
             const titleInput = document.getElementById('taskTitle');
             const descriptionInput = document.getElementById('taskDescription');
             const dateInput = document.getElementById('taskDate');
@@ -454,18 +1525,6 @@
             const description = descriptionInput.value.trim();
             const date = dateInput.value;
             const time = timeInput.value;
-
-            if (!title) {
-                alert('Vui lòng nhập tên nhiệm vụ!');
-                titleInput.focus();
-                return;
-            }
-
-            if (!date) {
-                alert('Vui lòng chọn ngày!');
-                dateInput.focus();
-                return;
-            }
 
             const deadline = `${date}T${time || '23:59'}`;
 
@@ -487,24 +1546,50 @@
             descriptionInput.value = '';
             dateInput.value = '';
             timeInput.value = '23:59';
+            
+            // Reset validation
+            titleInput.classList.remove('valid');
+            dateInput.classList.remove('valid');
+            validateForm();
+
+            showToast('✅ Đã thêm nhiệm vụ mới', 'success');
         }
 
         // Xóa nhiệm vụ
         function deleteTask(id) {
+            if (!isUnlocked) return;
+            
             if (confirm('Xóa nhiệm vụ này?')) {
+                // Dừng âm thanh nếu đang kêu
+                if (activeAlarms.has(id)) {
+                    clearTimeout(activeAlarms.get(id));
+                    activeAlarms.delete(id);
+                }
+                
                 tasks = tasks.filter(task => task.id !== id);
                 saveTasks();
                 renderTasks();
+                showToast('✅ Đã xóa nhiệm vụ', 'success');
             }
         }
 
         // Đánh dấu hoàn thành
         function toggleComplete(id) {
+            if (!isUnlocked) return;
+            
             const task = tasks.find(t => t.id === id);
             if (task) {
                 task.completed = !task.completed;
+                
+                // Dừng âm thanh nếu đang kêu
+                if (task.completed && activeAlarms.has(id)) {
+                    clearTimeout(activeAlarms.get(id));
+                    activeAlarms.delete(id);
+                }
+                
                 saveTasks();
                 renderTasks();
+                showToast(task.completed ? '✅ Đã hoàn thành' : '🔄 Đã bỏ đánh dấu', 'success');
             }
         }
 
@@ -515,11 +1600,20 @@
             const active = tasks.filter(t => !t.completed && new Date(t.deadline) > now).length;
             const expired = tasks.filter(t => !t.completed && new Date(t.deadline) <= now).length;
             const completed = tasks.filter(t => t.completed).length;
+            
+            // Đếm số task sắp đến hạn (còn 24h hoặc 1h)
+            const warning = tasks.filter(t => {
+                if (t.completed) return false;
+                const timeLeft = new Date(t.deadline) - now;
+                const hoursLeft = timeLeft / (1000 * 60 * 60);
+                return (hoursLeft <= 24 && hoursLeft > 0) || (hoursLeft <= 1 && hoursLeft > 0);
+            }).length;
 
             document.getElementById('totalTasks').textContent = total;
             document.getElementById('activeTasks').textContent = active;
             document.getElementById('expiredTasks').textContent = expired;
             document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('warningTasks').textContent = warning;
         }
 
         // Format thời gian
@@ -540,10 +1634,22 @@
             };
         }
 
-        // Render tất cả tasks mà không cần load lại
+        // Render tất cả tasks
         function renderTasks() {
             const container = document.getElementById('tasksContainer');
             const now = new Date();
+            
+            if (!isUnlocked) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>🔒 Nhập mật mã để xem nhiệm vụ</p>
+                        <button class="btn btn-small" onclick="showModal()">🔓 Mở khóa</button>
+                        <button class="btn btn-small" onclick="showNewModal()" style="margin-left:10px;">➕ Tạo mã mới</button>
+                    </div>
+                `;
+                updateStats();
+                return;
+            }
             
             if (tasks.length === 0) {
                 container.innerHTML = `
@@ -573,28 +1679,46 @@
                 return 0;
             });
 
-            // Tạo HTML cho tất cả tasks
+            // Tạo HTML
             let html = '';
             sortedTasks.forEach(task => {
                 const deadline = new Date(task.deadline);
                 const timeLeft = deadline - now;
+                const hoursLeft = timeLeft / (1000 * 60 * 60);
                 
-                let status = 'active';
                 let statusText = 'ĐẾM NGƯỢC';
                 let statusClass = 'status-active';
+                let cardClass = 'task-card active-task';
+                let warningBadge = '';
                 
                 if (task.completed) {
                     statusText = 'HOÀN THÀNH';
                     statusClass = 'status-completed';
+                    cardClass = 'task-card';
                 } else if (timeLeft <= 0) {
                     statusText = 'HẾT HẠN';
                     statusClass = 'status-expired';
+                    cardClass = 'task-card expired-task';
+                } else {
+                    // Kiểm tra cảnh báo
+                    if (hoursLeft <= 1 && hoursLeft > 0) {
+                        statusText = 'CÒN 1 GIỜ';
+                        statusClass = 'status-warning';
+                        cardClass = 'task-card warning-1h';
+                        warningBadge = '<div class="warning-badge red">⚠️ CÒN 1 GIỜ</div>';
+                    } else if (hoursLeft <= 24 && hoursLeft > 0) {
+                        statusText = 'CÒN 24 GIỜ';
+                        statusClass = 'status-warning';
+                        cardClass = 'task-card warning-24h';
+                        warningBadge = '<div class="warning-badge">⏰ CÒN 24 GIỜ</div>';
+                    }
                 }
 
                 const formatted = formatTime(timeLeft);
 
                 html += `
-                    <div class="task-card" data-id="${task.id}">
+                    <div class="${cardClass}" data-id="${task.id}">
+                        ${warningBadge}
                         <div class="task-header">
                             <span class="task-title" title="${task.title}">${task.title}</span>
                             <span class="task-status ${statusClass}">${statusText}</span>
@@ -634,11 +1758,19 @@
             updateStats();
         }
 
-        // Cập nhật thời gian real-time mà không load lại trang
+        // Cập nhật thời gian real-time
         function startCountdown() {
             function updateTimers() {
+                if (!isUnlocked) {
+                    animationFrame = requestAnimationFrame(updateTimers);
+                    return;
+                }
+                
                 const now = new Date();
                 const cards = document.querySelectorAll('.task-card');
+                
+                // Kiểm tra thông báo mỗi lần cập nhật
+                checkAndNotify();
                 
                 cards.forEach(card => {
                     const taskId = Number(card.dataset.id);
@@ -647,6 +1779,7 @@
                     if (task && !task.completed) {
                         const deadline = new Date(task.deadline);
                         const timeLeft = deadline - now;
+                        const hoursLeft = timeLeft / (1000 * 60 * 60);
                         const formatted = formatTime(timeLeft);
                         
                         const timerBlocks = card.querySelectorAll('.timer-number');
@@ -656,11 +1789,41 @@
                             timerBlocks[2].textContent = String(formatted.minutes).padStart(2, '0');
                             timerBlocks[3].textContent = String(formatted.seconds).padStart(2, '0');
                             
-                            // Cập nhật status nếu hết hạn
+                            // Cập nhật status dựa trên thời gian
                             const statusSpan = card.querySelector('.task-status');
-                            if (timeLeft <= 0 && statusSpan) {
-                                statusSpan.textContent = 'HẾT HẠN';
-                                statusSpan.className = 'task-status status-expired';
+                            const warningBadge = card.querySelector('.warning-badge');
+                            
+                            if (timeLeft <= 0) {
+                                if (statusSpan) {
+                                    statusSpan.textContent = 'HẾT HẠN';
+                                    statusSpan.className = 'task-status status-expired';
+                                }
+                                card.classList.add('expired-task');
+                                card.classList.remove('active-task', 'warning-24h', 'warning-1h');
+                                if (warningBadge) warningBadge.remove();
+                            } else {
+                                if (hoursLeft <= 1 && hoursLeft > 0) {
+                                    if (statusSpan && statusSpan.textContent !== 'CÒN 1 GIỜ') {
+                                        statusSpan.textContent = 'CÒN 1 GIỜ';
+                                        statusSpan.className = 'task-status status-warning';
+                                    }
+                                    card.classList.add('warning-1h');
+                                    card.classList.remove('warning-24h');
+                                } else if (hoursLeft <= 24 && hoursLeft > 0) {
+                                    if (statusSpan && statusSpan.textContent !== 'CÒN 24 GIỜ') {
+                                        statusSpan.textContent = 'CÒN 24 GIỜ';
+                                        statusSpan.className = 'task-status status-warning';
+                                    }
+                                    card.classList.add('warning-24h');
+                                    card.classList.remove('warning-1h');
+                                } else {
+                                    if (statusSpan && statusSpan.textContent !== 'ĐẾM NGƯỢC') {
+                                        statusSpan.textContent = 'ĐẾM NGƯỢC';
+                                        statusSpan.className = 'task-status status-active';
+                                    }
+                                    card.classList.remove('warning-24h', 'warning-1h');
+                                    if (warningBadge) warningBadge.remove();
+                                }
                             }
                         }
                     }
@@ -672,31 +1835,46 @@
                     lastUpdate = Date.now();
                 }
                 
-                // Request next frame
                 animationFrame = requestAnimationFrame(updateTimers);
             }
             
-            // Bắt đầu cập nhật
             if (animationFrame) {
                 cancelAnimationFrame(animationFrame);
             }
             animationFrame = requestAnimationFrame(updateTimers);
         }
 
-        // Set min date cho input date là hôm nay
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('taskDate').min = today;
-
         // Khởi tạo
-        loadTasks();
-        startCountdown();
+        function init() {
+            initPasswordsList();
+            updateSecurityUI();
+            setMinDateTime();
+            validateForm();
+            
+            // Thêm sự kiện cho input
+            document.getElementById('taskTitle').addEventListener('input', validateForm);
+            document.getElementById('taskDate').addEventListener('change', validateForm);
+            document.getElementById('taskTime').addEventListener('change', validateForm);
+            
+            // Tạo audio context để cho phép autoplay (cần user interaction)
+            document.addEventListener('click', function initAudio() {
+                // Tạo và phát âm thanh im lặng để kích hoạt audio context
+                const silentAudio = new Audio();
+                silentAudio.play().catch(() => {});
+                document.removeEventListener('click', initAudio);
+            }, { once: true });
+        }
 
-        // Cleanup khi unload
+        // Cleanup
         window.addEventListener('beforeunload', () => {
             if (animationFrame) {
                 cancelAnimationFrame(animationFrame);
             }
+            stopAllAlarms();
         });
+
+        // Khởi tạo khi trang load
+        init();
     </script>
 </body>
 </html>
